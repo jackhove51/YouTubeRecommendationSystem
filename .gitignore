@@ -222,3 +222,4 @@ __marimo__/
 # Custom
 data/*
 !data/sample/
+!data/reference/
