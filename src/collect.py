@@ -318,15 +318,15 @@ def cmd_expand_channels(args):
     """Take channel ids from collected videos, add their recent uploads to the seeds."""
     quota = Quota()
     SEED_DIR.mkdir(parents=True, exist_ok=True)
+    
+    allowed = set(read_lines(Path(args.channels_file))) if args.channels_file else None
 
     channels, seen_ch = [], set()
     for item in iter_raw_items():
         cid = item.get("snippet", {}).get("channelId")
-        if cid and cid not in seen_ch:
+        if cid and cid not in seen_ch and (allowed is None or cid in allowed):
             seen_ch.add(cid)
             channels.append(cid)
-    done_channels = set(read_lines(CHANNELS_DONE_FILE))
-    channels = [c for c in channels if c not in done_channels][: args.max_channels]
 
     known = set(read_lines(SEED_FILE))
     added = 0
@@ -391,6 +391,7 @@ def main():
     p = sub.add_parser("expand-channels", help="Add channel upload playlists to the seeds")
     p.add_argument("--max-channels", type=int, default=100)
     p.add_argument("--pages-per-channel", type=int, default=2)
+    p.add_argument("--channels-file", help="File containing a list of allowed channel IDs")
     p.set_defaults(func=cmd_expand_channels)
 
     args = parser.parse_args()

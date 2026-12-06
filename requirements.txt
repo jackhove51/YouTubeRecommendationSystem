@@ -6,3 +6,4 @@ google-auth-httplib2
 tzdata
 python-dotenv
 pyarrow
+langdetect
