@@ -18,6 +18,7 @@ import json
 import random
 from pathlib import Path
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from clean import PA_SCHEMA
@@ -25,6 +26,8 @@ from clean import PA_SCHEMA
 OUT_DIR = Path("data/processed/subsets")
 SIZES = {"1k": 1_000, "10k": 10_000, "100k": 100_000}
 GROUND_TRUTH_YEAR = 2025
+
+CATEGORY_ID = "23"
 
 
 def write(table: pa.Table, name: str) -> Path:
@@ -72,9 +75,17 @@ def main():
         manifest["subsets"][label] = size
 
     # Year slice for exact all-pairs ground truth (about 48M pairs at 9,841 rows).
-    year_slice = table.filter(pa.compute.equal(table.column("publish_year"), GROUND_TRUTH_YEAR))
+    year_slice = table.filter(pc.equal(table.column("publish_year"), GROUND_TRUTH_YEAR))
     write(year_slice.sort_by("video_id"), str(GROUND_TRUTH_YEAR))
     manifest["subsets"][str(GROUND_TRUTH_YEAR)] = year_slice.num_rows
+    
+    # Single-category subset: every video in one category (no sampling).
+    cat_mask = pc.equal(table.column("category_id"), CATEGORY_ID)
+    cat_subset = table.filter(cat_mask).sort_by("video_id")
+    name = f"cat{CATEGORY_ID}"
+    write(cat_subset, name)
+    manifest["subsets"][name] = cat_subset.num_rows
+    manifest["category_id"] = CATEGORY_ID
 
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2))
     print(f"\nWrote manifest. 'Full' = {source} ({total:,} rows).")
