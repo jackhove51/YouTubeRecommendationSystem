@@ -318,7 +318,7 @@ def cmd_expand_channels(args):
     """Take channel ids from collected videos, add their recent uploads to the seeds."""
     quota = Quota()
     SEED_DIR.mkdir(parents=True, exist_ok=True)
-    
+
     allowed = set(read_lines(Path(args.channels_file))) if args.channels_file else None
 
     channels, seen_ch = [], set()
