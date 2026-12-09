@@ -6,8 +6,14 @@ from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, udf, struct
 from pyspark.sql.types import ArrayType, StringType
 import os
-os.environ["HADOOP_HOME"] = "C:/hadoop"
-os.environ["PATH"] += os.pathsep + os.environ["HADOOP_HOME"] + "/bin"
+
+# Windows only: Spark needs winutils.exe for some file operations. Respect an existing
+# HADOOP_HOME; otherwise fall back to C:/hadoop if it exists.
+if os.name == "nt":
+    hadoop_home = os.environ.get("HADOOP_HOME") or "C:/hadoop"
+    if os.path.exists(os.path.join(hadoop_home, "bin", "winutils.exe")):
+        os.environ["HADOOP_HOME"] = hadoop_home
+        os.environ["PATH"] += os.pathsep + os.path.join(hadoop_home, "bin")
 
 # --- Configuration ---
 DATA_PATH = "data/processed/videos_v1" # Spark will read all 20 year-folders automatically

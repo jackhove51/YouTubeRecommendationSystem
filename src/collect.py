@@ -327,6 +327,9 @@ def cmd_expand_channels(args):
         if cid and cid not in seen_ch and (allowed is None or cid in allowed):
             seen_ch.add(cid)
             channels.append(cid)
+    
+    done_channels = set(read_lines(CHANNELS_DONE_FILE))
+    channels = [c for c in channels if c not in done_channels][: args.max_channels]
 
     known = set(read_lines(SEED_FILE))
     added = 0
