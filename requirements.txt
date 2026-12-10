@@ -1,8 +1,8 @@
+numpy
+pandas
+scikit-learn
 kagglehub
 pyspark
-google-api-python-client
-google-auth-oauthlib
-google-auth-httplib2
 tzdata
 python-dotenv
 pyarrow
