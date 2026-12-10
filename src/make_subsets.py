@@ -5,7 +5,7 @@ writes inside it.
 
 Outputs (data/processed/subsets/):
     videos_v1_1k.parquet, videos_v1_10k.parquet, videos_v1_100k.parquet
-    videos_v1_2025.parquet
+    videos_v1_2025.parquet, videos_v1_cat23.parquet (videos in category 23: Comedy)
     manifest.json
 
 Usage: python src/make_subsets.py [--source data/processed/videos_v1] [--seed 42]
